@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """ForgeBox desktop UI (Tkinter, stdlib only). Dark mode, nested categories."""
+import json
 import tkinter as tk
 from pathlib import Path
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, messagebox, simpledialog, ttk
 import forgebox as fb
 
 class App(tk.Tk):
@@ -50,10 +51,15 @@ class App(tk.Tk):
             outer = ttk.Labelframe(self.tree_frame, text=cat.capitalize()); outer.pack(fill="x", pady=4)
             for item in sorted(groups[cat], key=lambda x: x["name"]):
                 row = ttk.Frame(outer); row.pack(fill="x", padx=6, pady=2)
-                label = f"{item['name']}  v{item['version'] or '?'}  -  {item['description']}"
+                version = (f"binary v{item['version']}" if item["version"] else "installed version unknown")
+                if item["source_version"]:
+                    version += f"; source v{item['source_version']}"
+                label = f"{item['name']}  ({version})"
+                if not item["entry_candidates"]:
+                    label += "  [no declared launch file]"
                 if item.get("update"): label += "  [UPDATE: v" + str(item.get("latest")) + "]"
                 ttk.Label(row, text=label).pack(side="left")
-                ttk.Button(row, text="Launch", command=lambda i=item: self.do_launch(i)).pack(side="right")
+                ttk.Button(row, text="Review launch…", state="normal" if item["entry_candidates"] else "disabled", command=lambda i=item: self.do_launch(i)).pack(side="right")
     def do_scan(self):
         self.progress["value"] = 50; self.pct.set("50%"); self.update_idletasks()
         self.found = fb.scan([self.root_var.get()], self.catalog)
@@ -68,8 +74,20 @@ class App(tk.Tk):
         self.render()
     def do_launch(self, item):
         try:
-            cmd = fb.launch(item)
-            self.status.set(f"Launched {item['name']}: {' '.join(cmd)}")
+            entry_name = None
+            if len(item["entry_candidates"]) > 1:
+                choices = "\n".join(fb.entry_token(Path(p), Path(item["path"])) for p in item["entry_candidates"])
+                entry_name = simpledialog.askstring("Choose launch entry",
+                    f"Type one exact filename:\n{choices}", parent=self)
+                if entry_name is None:
+                    return
+            plan = fb.launch(item, dry_run=True, entry_name=entry_name)
+            approved = messagebox.askokcancel("Review launch",
+                f"No process has started.\n\nFolder: {plan['cwd']}\n"
+                f"Arguments: {json.dumps(plan['argv'], ensure_ascii=False)}", parent=self)
+            if approved:
+                started = fb.launch(item, entry_name=plan["entry_name"])
+                self.status.set(f"Started {item['name']}: {started['entry']}")
         except Exception as exc:
             messagebox.showerror("ForgeBox", str(exc))
 

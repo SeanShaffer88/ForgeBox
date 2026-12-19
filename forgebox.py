@@ -2,10 +2,11 @@
 """ForgeBox - one hub for Sean's tools.
 
 Scans local folders, matches tools from catalog.json, reads each tool's
-local version, compares it with the latest GitHub release (cached, and
-only when you ask), and launches tools. Stdlib only.
+binary and source versions separately, compares known binary versions with
+the latest GitHub release (cached, and only when you ask), and plans or
+launches declared entries. Stdlib only.
 """
-import argparse, json, re, subprocess, sys, urllib.request
+import argparse, json, os, re, subprocess, sys, urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -28,41 +29,132 @@ def version_str(v):
     return ".".join(str(x) for x in v) if v else None
 
 def is_newer(latest, local):
-    if latest is None: return False
-    if local is None: return True
-    return latest > local
+    return latest is not None and local is not None and latest > local
 
-def read_local_version(folder):
-    folder = Path(folder)
+
+def read_source_version(folder):
     for name in VERSION_FILES:
-        f = folder / name
-        if f.is_file():
-            v = parse_version(f.read_text(encoding="utf-8", errors="ignore")[:2000])
-            if v: return v
-    return None
+        try:
+            source = folder / name
+            if source.is_symlink() or source.resolve().parent != folder:
+                continue
+            with source.open(encoding="utf-8-sig", errors="replace") as stream:
+                data = stream.read(8192)
+            if name == "package.json":
+                data = json.loads(data).get("version", "")
+            elif name == "pyproject.toml":
+                project = re.search(r"(?ms)^\[project]\s*\n(.*?)(?=^\[|\Z)", data)
+                data = next(iter(re.findall(r'(?m)^version\s*=\s*["\']([^"\']+)', project[1] if project else "")), "")
+            elif name == "CHANGELOG.md":
+                data = next(iter(re.findall(r"(?m)^#{2,}\s+\[?v?(\d+\.\d+\.\d+)", data)), "")
+            v = parse_version(data)
+            if v:
+                return version_str(v), name
+        except (OSError, RuntimeError, ValueError, AttributeError, TypeError):
+            continue
+    return None, None
 
-def find_entry(folder, tool):
-    folder = Path(folder)
+
+def read_binary_version(entry):
+    """Read the selected Windows executable's fixed VERSIONINFO without running it."""
+    if os.name != "nt" or entry.suffix.lower() != ".exe":
+        return None
+    import ctypes
+    from ctypes import wintypes
+    version = ctypes.WinDLL("version", use_last_error=True)
+    size_fn = version.GetFileVersionInfoSizeW
+    size_fn.argtypes = [wintypes.LPCWSTR, ctypes.POINTER(wintypes.DWORD)]
+    size_fn.restype = wintypes.DWORD
+    size = size_fn(str(entry), None)
+    if not size or size > 1024 * 1024:
+        return None
+    data = ctypes.create_string_buffer(size)
+    read = version.GetFileVersionInfoW
+    read.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p]
+    read.restype = wintypes.BOOL
+    if not read(str(entry), 0, size, data):
+        return None
+    query = version.VerQueryValueW
+    query.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR,
+                      ctypes.POINTER(ctypes.c_void_p), ctypes.POINTER(wintypes.UINT)]
+    query.restype = wintypes.BOOL
+    value = ctypes.c_void_p()
+    length = wintypes.UINT()
+    if not query(data, "\\", ctypes.byref(value), ctypes.byref(length)) or length.value < 52:
+        return None
+    start = ctypes.addressof(data)
+    if value.value is None or not start <= value.value <= start + size - 52:
+        return None
+    signature, _, major_minor, patch_build = (wintypes.DWORD * 4).from_address(value.value)
+    if signature != 0xFEEF04BD or not (major_minor or patch_build):
+        return None
+    return ".".join(map(str, (major_minor >> 16, major_minor & 65535,
+                              patch_build >> 16, patch_build & 65535)))
+
+
+def entry_token(entry, folder):
+    return entry.relative_to(folder).as_posix()
+
+
+def declared_entries(folder, tool):
+    folder = Path(folder).resolve()
+    entries = []
     for name in tool["entry_names"]:
-        if (folder / name).is_file():
-            return folder / name
-    pys = sorted(folder.glob("*.py"))
-    return pys[0] if pys else None
+        if not isinstance(name, str):
+            continue
+        entry = folder / name
+        is_module = re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*/__main__\.py", name)
+        is_file = (entry.name == name and entry.parent == folder
+                   and entry.suffix.lower() in {".exe", ".py"} and ":" not in name)
+        if not (is_file or is_module):
+            continue
+        try:
+            if entry.is_symlink() or entry.resolve() != entry or not entry.is_file():
+                continue
+            if is_module:
+                init = entry.parent / "__init__.py"
+                if init.is_symlink() or init.resolve() != init or not init.is_file():
+                    continue
+        except (OSError, RuntimeError):
+            continue
+        if entry not in entries:
+            entries.append(entry)
+    return entries
+
 
 def scan(roots, catalog=None):
     catalog = catalog if catalog is not None else load_catalog()
     by_lower = {t["name"].lower(): t for t in catalog}
     found = []
+    seen = set()
     for root in roots:
-        root = Path(root)
-        if not root.is_dir(): continue
+        root = Path(root).resolve()
+        if not root.is_dir():
+            continue
         for child in sorted(root.iterdir()):
-            if child.is_dir() and child.name.lower() in by_lower:
-                tool = by_lower[child.name.lower()]
-                found.append({"name": tool["name"], "category": tool["category"],
-                              "description": tool["description"], "repo": tool["repo"],
-                              "path": str(child), "version": version_str(read_local_version(child)),
-                              "entry": str(find_entry(child, tool)) if find_entry(child, tool) else None})
+            if not child.is_dir() or child.name.lower() not in by_lower:
+                continue
+            tool = by_lower[child.name.lower()]
+            try:
+                resolved = child.resolve()
+            except (OSError, RuntimeError):
+                continue
+            if resolved != child or (resolved, tool["name"]) in seen:
+                continue
+            child = resolved
+            seen.add((child, tool["name"]))
+            entries = declared_entries(child, tool)
+            entry = entries[0] if len(entries) == 1 else None
+            source_version, source_file = read_source_version(child)
+            version = read_binary_version(entry) if entry else None
+            found.append({"name": tool["name"], "category": tool["category"],
+                          "description": tool["description"], "repo": tool["repo"],
+                          "path": str(child), "version": version,
+                          "version_source": "Windows executable file version" if version else None,
+                          "source_version": source_version, "source_version_file": source_file,
+                          "entry": str(entry) if entry else None,
+                          "declared_entries": list(tool["entry_names"]),
+                          "entry_candidates": [str(p) for p in entries]})
     return found
 
 def fetch_latest(repo, opener=None):
@@ -90,18 +182,55 @@ def check_updates(found, cache=None, fetcher=fetch_latest):
             except Exception: cache[item["name"]] = None
         latest = parse_version(cache[item["name"]] or "")
         local = parse_version(item["version"] or "")
-        out.append({**item, "latest": cache[item["name"]],
-                    "update": is_newer(latest, local)})
+        if latest is None:
+            status = "latest version unknown"
+        elif local is None:
+            status = "installed version unknown"
+        elif is_newer(latest, local):
+            status = "update available"
+        else:
+            status = "no newer release"
+        out.append({**item, "latest": cache[item["name"]], "update": status == "update available",
+                    "update_status": status})
     return out, cache
 
-def launch(item, dry_run=False, runner=None):
-    entry = item.get("entry")
-    if not entry: raise ValueError(f"no entry file found for {item['name']}")
-    if entry.endswith(".py"): cmd = [sys.executable, entry]
-    else: cmd = [entry]
-    if dry_run: return cmd
-    (runner or subprocess.Popen)(cmd, cwd=item["path"])
-    return cmd
+
+def launch_plan(item, entry_name=None, arguments=()):
+    folder = Path(item["path"])
+    if folder.resolve() != folder or not folder.is_dir():
+        raise ValueError(f"Tool folder changed after scanning: {folder}. Rescan before launching.")
+    entries = declared_entries(folder, {"entry_names": item["declared_entries"]})
+    if entry_name is not None:
+        entries = [p for p in entries if entry_token(p, folder) == entry_name]
+        if not entries:
+            raise ValueError(f"{entry_name!r} is not an available declared entry for {item['name']}.")
+    if not entries:
+        raise ValueError(f"No declared launch entry found for {item['name']} in {folder}.")
+    if len(entries) > 1:
+        choices = ", ".join(entry_token(p, folder) for p in entries)
+        raise ValueError(f"Multiple launch entries for {item['name']}: {choices}. Select an exact entry.")
+    entry = entries[0]
+    if entry.suffix.lower() == ".py":
+        interpreter = Path(sys.executable)
+        if not sys.executable or not interpreter.is_file():
+            raise ValueError("Python interpreter unavailable.")
+        if entry.parent != folder:
+            cmd = [str(interpreter.absolute()), "-E", "-s", "-m", entry.parent.name]
+        else:
+            cmd = [str(interpreter.absolute()), str(entry)]
+    else:
+        if os.name != "nt":
+            raise ValueError("Windows executables require Windows.")
+        cmd = [str(entry)]
+    return {"name": item["name"], "entry": str(entry), "entry_name": entry_token(entry, folder),
+            "argv": cmd + list(arguments), "cwd": str(folder)}
+
+
+def launch(item, dry_run=False, runner=None, entry_name=None, arguments=()):
+    plan = launch_plan(item, entry_name=entry_name, arguments=arguments)
+    if not dry_run:
+        (runner or subprocess.Popen)(plan["argv"], cwd=plan["cwd"])
+    return plan
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="forgebox", description="One hub for Sean's tools.")
@@ -111,7 +240,11 @@ def main(argv=None):
         p = sub.add_parser(name)
         p.add_argument("roots", nargs="*", help="folders to scan")
         if name == "launch":
-            p.add_argument("name"); p.add_argument("--dry-run", action="store_true")
+            p.add_argument("name")
+            p.add_argument("--entry", help="exact catalog-declared entry")
+            p.add_argument("--arg", action="append", default=[], metavar="VALUE",
+                           help="append one tool argument; for flags use --arg=--flag")
+            p.add_argument("--dry-run", action="store_true", help="print the launch plan without starting a process")
         if name == "updates":
             p.add_argument("--online", action="store_true", help="fetch latest releases, then cache them")
     args = ap.parse_args(argv)
@@ -129,18 +262,26 @@ def main(argv=None):
             rows, cache = check_updates(found, cache={})
             save_cache(cache)
         else:
-            rows, _ = check_updates(found, cache=cache, fetcher=lambda repo: parse_version(cache.get("") or ""))
-            rows = [{**r, "latest": cache.get(r["name"]), "update": is_newer(parse_version(cache.get(r["name"]) or ""), parse_version(r["version"] or ""))} for r in found]
+            rows, _ = check_updates(found, cache=cache, fetcher=lambda _: None)
         for r in rows:
-            mark = "UPDATE" if r["update"] else "ok"
-            print(f"{r['name']:16} local {r['version'] or '?':8} latest {r['latest'] or '?':8} {mark}")
+            source = f" (source {r['source_version']}, {r['source_version_file']})" if r["source_version"] else ""
+            print(f"{r['name']:16} installed {r['version'] or '?'}{source}; "
+                  f"latest {r['latest'] or '?'}: {r['update_status']}")
         return 0
     if args.cmd == "launch":
         match = [f for f in found if f["name"].lower() == args.name.lower()]
-        if not match:
-            print(f"Tool not found in scan roots: {args.name}", file=sys.stderr); return 2
-        cmd = launch(match[0], dry_run=args.dry_run)
-        print(" ".join(cmd)); return 0
+        try:
+            if not match:
+                raise ValueError(f"Tool not found in scan roots: {args.name}")
+            if len(match) > 1:
+                locations = ", ".join(f["path"] for f in match)
+                raise ValueError(f"Multiple copies found for {args.name}: {locations}. Specify one scan root.")
+            plan = launch(match[0], dry_run=args.dry_run, entry_name=args.entry, arguments=args.arg)
+        except (ValueError, OSError) as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+        print(json.dumps({**plan, "started": not args.dry_run}, indent=2))
+        return 0
     return 0
 
 if __name__ == "__main__":

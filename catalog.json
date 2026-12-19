@@ -9,10 +9,7 @@
       "description": "Windows debloat suite with profiles and undo.",
       "entry_names": [
         "debloatforge.py",
-        "main.py",
-        "app.py",
-        "DebloatForge.exe",
-        "index.html"
+        "DebloatForge.exe"
       ]
     },
     {
@@ -22,10 +19,7 @@
       "description": "File-drop tools with context menus.",
       "entry_names": [
         "ctxdrop.py",
-        "main.py",
-        "app.py",
-        "CtxDrop.exe",
-        "index.html"
+        "CtxDrop.exe"
       ]
     },
     {
@@ -35,10 +29,7 @@
       "description": "Screenshot and screen recording tool.",
       "entry_names": [
         "snipit.py",
-        "main.py",
-        "app.py",
-        "Snipit.exe",
-        "index.html"
+        "Snipit.exe"
       ]
     },
     {
@@ -48,10 +39,7 @@
       "description": "Windows cleanup utility.",
       "entry_names": [
         "purgeon.py",
-        "main.py",
-        "app.py",
-        "Purgeon.exe",
-        "index.html"
+        "Purgeon.exe"
       ]
     },
     {
@@ -61,10 +49,7 @@
       "description": "Windows 11 system utility.",
       "entry_names": [
         "apexsys.py",
-        "main.py",
-        "app.py",
-        "ApexSys.exe",
-        "index.html"
+        "ApexSys.exe"
       ]
     },
     {
@@ -74,10 +59,7 @@
       "description": "ISO disk image tool.",
       "entry_names": [
         "isofoundry.py",
-        "main.py",
-        "app.py",
-        "IsoFoundry.exe",
-        "index.html"
+        "IsoFoundry.exe"
       ]
     },
     {
@@ -87,10 +69,7 @@
       "description": "Windows setup program builder.",
       "entry_names": [
         "appwrap.py",
-        "main.py",
-        "app.py",
-        "AppWrap.exe",
-        "index.html"
+        "AppWrap.exe"
       ]
     },
     {
@@ -100,10 +79,7 @@
       "description": "Hash and text pad tool.",
       "entry_names": [
         "hashpad.py",
-        "main.py",
-        "app.py",
-        "HashPad.exe",
-        "index.html"
+        "HashPad.exe"
       ]
     },
     {
@@ -113,10 +89,7 @@
       "description": "File identification tool.",
       "entry_names": [
         "fileclinic.py",
-        "main.py",
-        "app.py",
-        "FileClinic.exe",
-        "index.html"
+        "FileClinic.exe"
       ]
     },
     {
@@ -126,10 +99,7 @@
       "description": "YouTube downloader and converter tray app.",
       "entry_names": [
         "yttraydl.py",
-        "main.py",
-        "app.py",
-        "ytTrayDL.exe",
-        "index.html"
+        "ytTrayDL.exe"
       ]
     },
     {
@@ -139,10 +109,7 @@
       "description": "Tray AI chat client.",
       "entry_names": [
         "chatjimmy-tray.py",
-        "main.py",
-        "app.py",
-        "ChatJimmy-Tray.exe",
-        "index.html"
+        "ChatJimmy-Tray.exe"
       ]
     },
     {
@@ -152,10 +119,8 @@
       "description": "Batch image processing CLI.",
       "entry_names": [
         "pixbatch.py",
-        "main.py",
-        "app.py",
-        "PixBatch.exe",
-        "index.html"
+        "pixbatch/__main__.py",
+        "PixBatch.exe"
       ]
     },
     {
@@ -165,10 +130,8 @@
       "description": "SVG generation and editing CLI.",
       "entry_names": [
         "svgforge.py",
-        "main.py",
-        "app.py",
-        "SvgForge.exe",
-        "index.html"
+        "svgforge/__main__.py",
+        "SvgForge.exe"
       ]
     },
     {
@@ -178,10 +141,8 @@
       "description": "Audio cleanup CLI.",
       "entry_names": [
         "wavescrub.py",
-        "main.py",
-        "app.py",
-        "WaveScrub.exe",
-        "index.html"
+        "wavescrub/__main__.py",
+        "WaveScrub.exe"
       ]
     },
     {
@@ -191,10 +152,8 @@
       "description": "Markdown and JSON to report files.",
       "entry_names": [
         "reportforge.py",
-        "main.py",
-        "app.py",
-        "ReportForge.exe",
-        "index.html"
+        "reportforge/__main__.py",
+        "ReportForge.exe"
       ]
     },
     {
@@ -204,10 +163,8 @@
       "description": "Batch OCR CLI.",
       "entry_names": [
         "ocrbatch.py",
-        "main.py",
-        "app.py",
-        "OcrBatch.exe",
-        "index.html"
+        "ocrbatch/__main__.py",
+        "OcrBatch.exe"
       ]
     },
     {
@@ -217,10 +174,8 @@
       "description": "Git workbench CLI.",
       "entry_names": [
         "gitbench.py",
-        "main.py",
-        "app.py",
-        "GitBench.exe",
-        "index.html"
+        "gitbench/__main__.py",
+        "GitBench.exe"
       ]
     },
     {
@@ -230,10 +185,8 @@
       "description": "Docker workbench CLI.",
       "entry_names": [
         "docklite.py",
-        "main.py",
-        "app.py",
-        "DockLite.exe",
-        "index.html"
+        "docklite/__main__.py",
+        "DockLite.exe"
       ]
     },
     {
@@ -243,10 +196,8 @@
       "description": "Local model workbench for Ollama and GGUF.",
       "entry_names": [
         "modelshed.py",
-        "main.py",
-        "app.py",
-        "ModelShed.exe",
-        "index.html"
+        "modelshed/__main__.py",
+        "ModelShed.exe"
       ]
     },
     {
@@ -256,10 +207,8 @@
       "description": "C++ and Rust project scaffolding CLI.",
       "entry_names": [
         "makeforge.py",
-        "main.py",
-        "app.py",
-        "MakeForge.exe",
-        "index.html"
+        "makeforge/__main__.py",
+        "MakeForge.exe"
       ]
     },
     {
@@ -269,10 +218,8 @@
       "description": "Android build and test CLI.",
       "entry_names": [
         "droidforge.py",
-        "main.py",
-        "app.py",
-        "DroidForge.exe",
-        "index.html"
+        "droidforge/__main__.py",
+        "DroidForge.exe"
       ]
     },
     {
@@ -282,10 +229,8 @@
       "description": "Virtual disk image manager CLI.",
       "entry_names": [
         "diskmount.py",
-        "main.py",
-        "app.py",
-        "DiskMount.exe",
-        "index.html"
+        "diskmount/__main__.py",
+        "DiskMount.exe"
       ]
     },
     {
@@ -295,10 +240,7 @@
       "description": "File backup and sync CLI.",
       "entry_names": [
         "copycrate.py",
-        "main.py",
-        "app.py",
-        "CopyCrate.exe",
-        "index.html"
+        "CopyCrate.exe"
       ]
     },
     {
@@ -308,10 +250,7 @@
       "description": "GitHub repo manager.",
       "entry_names": [
         "repoforge.py",
-        "main.py",
-        "app.py",
-        "RepoForge.exe",
-        "index.html"
+        "RepoForge.exe"
       ]
     },
     {
@@ -321,10 +260,7 @@
       "description": "Developer tools and Godot auditors.",
       "entry_names": [
         "devtools.py",
-        "main.py",
-        "app.py",
-        "DevTools.exe",
-        "index.html"
+        "DevTools.exe"
       ]
     },
     {
@@ -334,10 +270,7 @@
       "description": "AI agent templates and tools.",
       "entry_names": [
         "aitools.py",
-        "main.py",
-        "app.py",
-        "aitools.exe",
-        "index.html"
+        "aitools.exe"
       ]
     },
     {
@@ -347,10 +280,7 @@
       "description": "WoW Forever spell tooltip addon.",
       "entry_names": [
         "damagetips.py",
-        "main.py",
-        "app.py",
-        "DamageTips.exe",
-        "index.html"
+        "DamageTips.exe"
       ]
     },
     {
@@ -360,10 +290,7 @@
       "description": "WoW Forever buff addon.",
       "entry_names": [
         "buffradar.py",
-        "main.py",
-        "app.py",
-        "BuffRadar.exe",
-        "index.html"
+        "BuffRadar.exe"
       ]
     },
     {
@@ -373,10 +300,7 @@
       "description": "WoW Forever bag search addon.",
       "entry_names": [
         "rummage.py",
-        "main.py",
-        "app.py",
-        "Rummage.exe",
-        "index.html"
+        "Rummage.exe"
       ]
     },
     {
@@ -386,10 +310,7 @@
       "description": "Android sleep tracker and alarm app.",
       "entry_names": [
         "sleepclock.py",
-        "main.py",
-        "app.py",
-        "SleepClock.exe",
-        "index.html"
+        "SleepClock.exe"
       ]
     }
   ]
