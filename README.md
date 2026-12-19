@@ -7,7 +7,7 @@ ForgeBox scans your folders, finds your tools, shows each version, checks GitHub
 ## Features
 - Catalog of 30 tools in `catalog.json`: name, repo, category, and a short line for each tool.
 - Scan any folder set. ForgeBox matches folder names to the catalog.
-- Local version read from VERSION, pyproject.toml, CHANGELOG.md, or package.json.
+- Scan reports the selected Windows executable's file version when available. It lists source versions from VERSION, version.txt, pyproject.toml, CHANGELOG.md, or package.json separately.
 - Update check against the latest GitHub release, with a local cache. It runs only when you ask.
 - Launch a tool from the CLI or the desktop UI.
 - Desktop UI: dark mode, nested categories, progress bar.
@@ -32,7 +32,10 @@ python forgebox_gui.py
 ## Good to know
 - Scan and list work fully offline.
 - Update check needs the net. It caches results in `~/.forgebox/latest.json`.
-- Launch runs the first known entry file in the tool folder.
+- Launch allows only `.py` and Windows `.exe` names explicitly declared for the tool in `catalog.json`. No generic script or HTML fallback. A directory can appear in the inventory without any launchable file.
+- `--dry-run` prints JSON with the absolute entry path, argument list, working directory, and `"started": false`. The desktop UI previews these details before starting a process. A plan does not run the file, verify its dependencies, or prove that it will start.
+- If two scan roots contain the same tool, give one root. If that folder has multiple declared entries, use `--entry` with the exact filename, for example `python forgebox.py launch C:\Tools PixBatch --entry pixbatch.py --dry-run`.
+- Version scans do not run tools. Source versions and missing executable version resources yield “installed version unknown,” not “update available.” Updates compare the first three numeric components of the executable file version and release tag. This is not a signature check or an authenticity guarantee. Only scan and launch from folders you trust.
 
 ## License
 MIT
