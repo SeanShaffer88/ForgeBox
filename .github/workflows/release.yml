@@ -1,20 +1,40 @@
-name: Release
+name: Release candidate
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
-  release:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
+  package:
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build zip
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check source
         run: |
-          mkdir pkg && cp -r forgebox.py forgebox_gui.py catalog.json README.md CHANGELOG.md LICENSE tests pkg/
-          cd pkg && zip -r ../ForgeBox-${{ github.ref_name }}.zip .
-      - name: Publish release asset
-        env:
-          GH_TOKEN: ${{ github.token }}
+          python -m pip install pytest
+          python -m pytest tests/ -q
+      - name: Package and smoke test extracted artifact
+        shell: pwsh
         run: |
-          gh release upload "${{ github.ref_name }}" ForgeBox-${{ github.ref_name }}.zip --clobber || gh release create "${{ github.ref_name }}" ForgeBox-${{ github.ref_name }}.zip --title "${{ github.ref_name }}" --generate-notes
+          $name = "ForgeBox-$env:GITHUB_REF_NAME.zip"
+          git archive --format=zip -o $name HEAD forgebox.py forgebox_gui.py catalog.json README.md CHANGELOG.md LICENSE tests
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $hash = (Get-FileHash -Algorithm SHA256 $name).Hash.ToLowerInvariant()
+          "$hash  $name" | Set-Content SHA256SUMS -Encoding ascii
+          Expand-Archive $name -DestinationPath verified
+          python verified/forgebox.py list
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pytest verified/tests/ -q
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-candidate
+          path: |
+            ForgeBox-*.zip
+            SHA256SUMS

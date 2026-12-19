@@ -119,6 +119,7 @@
       "description": "Batch image processing CLI.",
       "entry_names": [
         "pixbatch.py",
+        "pixbatch/__main__.py",
         "PixBatch.exe"
       ]
     },
@@ -129,6 +130,7 @@
       "description": "SVG generation and editing CLI.",
       "entry_names": [
         "svgforge.py",
+        "svgforge/__main__.py",
         "SvgForge.exe"
       ]
     },
@@ -139,6 +141,7 @@
       "description": "Audio cleanup CLI.",
       "entry_names": [
         "wavescrub.py",
+        "wavescrub/__main__.py",
         "WaveScrub.exe"
       ]
     },
@@ -149,6 +152,7 @@
       "description": "Markdown and JSON to report files.",
       "entry_names": [
         "reportforge.py",
+        "reportforge/__main__.py",
         "ReportForge.exe"
       ]
     },
@@ -159,6 +163,7 @@
       "description": "Batch OCR CLI.",
       "entry_names": [
         "ocrbatch.py",
+        "ocrbatch/__main__.py",
         "OcrBatch.exe"
       ]
     },
@@ -169,6 +174,7 @@
       "description": "Git workbench CLI.",
       "entry_names": [
         "gitbench.py",
+        "gitbench/__main__.py",
         "GitBench.exe"
       ]
     },
@@ -179,6 +185,7 @@
       "description": "Docker workbench CLI.",
       "entry_names": [
         "docklite.py",
+        "docklite/__main__.py",
         "DockLite.exe"
       ]
     },
@@ -189,6 +196,7 @@
       "description": "Local model workbench for Ollama and GGUF.",
       "entry_names": [
         "modelshed.py",
+        "modelshed/__main__.py",
         "ModelShed.exe"
       ]
     },
@@ -199,6 +207,7 @@
       "description": "C++ and Rust project scaffolding CLI.",
       "entry_names": [
         "makeforge.py",
+        "makeforge/__main__.py",
         "MakeForge.exe"
       ]
     },
@@ -209,6 +218,7 @@
       "description": "Android build and test CLI.",
       "entry_names": [
         "droidforge.py",
+        "droidforge/__main__.py",
         "DroidForge.exe"
       ]
     },
@@ -219,6 +229,7 @@
       "description": "Virtual disk image manager CLI.",
       "entry_names": [
         "diskmount.py",
+        "diskmount/__main__.py",
         "DiskMount.exe"
       ]
     },

@@ -55,6 +55,8 @@ class App(tk.Tk):
                 if item["source_version"]:
                     version += f"; source v{item['source_version']}"
                 label = f"{item['name']}  ({version})"
+                if not item["entry_candidates"]:
+                    label += "  [no declared launch file]"
                 if item.get("update"): label += "  [UPDATE: v" + str(item.get("latest")) + "]"
                 ttk.Label(row, text=label).pack(side="left")
                 ttk.Button(row, text="Review launch…", state="normal" if item["entry_candidates"] else "disabled", command=lambda i=item: self.do_launch(i)).pack(side="right")
@@ -74,7 +76,7 @@ class App(tk.Tk):
         try:
             entry_name = None
             if len(item["entry_candidates"]) > 1:
-                choices = "\n".join(Path(p).name for p in item["entry_candidates"])
+                choices = "\n".join(fb.entry_token(Path(p), Path(item["path"])) for p in item["entry_candidates"])
                 entry_name = simpledialog.askstring("Choose launch entry",
                     f"Type one exact filename:\n{choices}", parent=self)
                 if entry_name is None:
@@ -84,8 +86,7 @@ class App(tk.Tk):
                 f"No process has started.\n\nFolder: {plan['cwd']}\n"
                 f"Arguments: {json.dumps(plan['argv'], ensure_ascii=False)}", parent=self)
             if approved:
-                selected = Path(plan["entry"]).name
-                started = fb.launch(item, entry_name=selected)
+                started = fb.launch(item, entry_name=plan["entry_name"])
                 self.status.set(f"Started {item['name']}: {started['entry']}")
         except Exception as exc:
             messagebox.showerror("ForgeBox", str(exc))

@@ -29,13 +29,22 @@ python forgebox.py launch C:\Tools PixBatch
 python forgebox_gui.py
 ```
 
+Pass one tool argument at a time with `--arg`. Example for a source checkout:
+`python forgebox.py launch E:\Repo PixBatch --entry pixbatch/__main__.py --arg=--help --dry-run`.
+ForgeBox does not install Python packages or dependencies.
+
 ## Good to know
 - Scan and list work fully offline.
 - Update check needs the net. It caches results in `~/.forgebox/latest.json`.
-- Launch allows only `.py` and Windows `.exe` names explicitly declared for the tool in `catalog.json`. No generic script or HTML fallback. A directory can appear in the inventory without any launchable file.
+- Launch allows only `.py` and Windows `.exe` names explicitly declared for the tool in `catalog.json`. Declared Python packages can also use a relative `package/__main__.py` entry. No generic script or HTML fallback. A directory can appear in the inventory without any launchable file.
 - `--dry-run` prints JSON with the absolute entry path, argument list, working directory, and `"started": false`. The desktop UI previews these details before starting a process. A plan does not run the file, verify its dependencies, or prove that it will start.
-- If two scan roots contain the same tool, give one root. If that folder has multiple declared entries, use `--entry` with the exact filename, for example `python forgebox.py launch C:\Tools PixBatch --entry pixbatch.py --dry-run`.
+- If two scan roots contain the same tool, give one root. If that folder has multiple declared entries, use `--entry` with the exact entry, for example `python forgebox.py launch C:\Tools PixBatch --entry pixbatch.py --dry-run`.
 - Version scans do not run tools. Source versions and missing executable version resources yield “installed version unknown,” not “update available.” Updates compare the first three numeric components of the executable file version and release tag. This is not a signature check or an authenticity guarantee. Only scan and launch from folders you trust.
 
 ## License
 MIT
+
+## Release verification
+The tag workflow builds a ZIP and `SHA256SUMS` as a workflow artifact. It does
+not publish or replace a public release. Verify the extracted package on
+Windows before uploading it to a new release; keep prior release assets intact.

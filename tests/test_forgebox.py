@@ -53,7 +53,7 @@ def test_launch_dry_run(tmp_path):
     item = fb.scan([tmp_path])[0]
     runner = Mock()
     plan = fb.launch(item, dry_run=True, runner=runner)
-    assert plan["argv"] == [str(Path(sys.executable).resolve()), item["entry"]]
+    assert plan["argv"] == [str(Path(sys.executable).absolute()), item["entry"]]
     assert plan["cwd"] == str((tmp_path / "PixBatch").resolve())
     runner.assert_not_called()
     assert fb.launch(item, runner=runner) == plan
@@ -182,3 +182,38 @@ def test_declared_entry_link_cannot_escape(tmp_path):
     except OSError:
         pytest.skip("Cannot create symbolic links on this account")
     assert fb.scan([tmp_path])[0]["entry_candidates"] == []
+
+
+def test_launch_declared_module_and_forward_exact_args(tmp_path, capsys):
+    folder = tmp_path / "Source With Spaces" / "PixBatch"
+    package = folder / "pixbatch"
+    package.mkdir(parents=True)
+    (package / "__init__.py").write_text("")
+    (package / "__main__.py").write_text(
+        "import json, sys\nfrom pathlib import Path\n"
+        "Path('received.json').write_text(json.dumps(sys.argv[1:]))\n")
+    item = fb.scan([folder.parent])[0]
+    target = str(package / "__main__.py")
+    assert item["entry"] == target
+    expected = [str(Path(sys.executable).absolute()), "-E", "-s", "-m",
+                "pixbatch", "--usage", "two words"]
+    args = ["launch", str(folder.parent), "PixBatch", "--arg=--usage", "--arg", "two words"]
+    assert fb.main(args + ["--dry-run"]) == 0
+    plan = json.loads(capsys.readouterr().out)
+    assert plan["argv"] == expected
+    assert not (folder / "received.json").exists()
+    def wait_child(argv, cwd):
+        subprocess.run(argv, cwd=cwd, timeout=10, check=True)
+    fb.launch(item, runner=wait_child, arguments=["--usage", "two words"])
+    assert json.loads((folder / "received.json").read_text()) == ["--usage", "two words"]
+
+
+def test_module_requires_explicit_declaration_and_package_init(tmp_path):
+    folder = tmp_path / "PixBatch"
+    package = folder / "pixbatch"
+    package.mkdir(parents=True)
+    (package / "__main__.py").write_text("")
+    assert fb.scan([tmp_path])[0]["entry"] is None
+    (package / "__init__.py").write_text("")
+    tool = next(t for t in fb.load_catalog() if t["name"] == "PixBatch")
+    assert fb.scan([tmp_path], [{**tool, "entry_names": ["pixbatch.py"]}])[0]["entry"] is None

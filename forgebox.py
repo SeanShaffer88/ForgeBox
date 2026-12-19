@@ -92,6 +92,10 @@ def read_binary_version(entry):
                               patch_build >> 16, patch_build & 65535)))
 
 
+def entry_token(entry, folder):
+    return entry.relative_to(folder).as_posix()
+
+
 def declared_entries(folder, tool):
     folder = Path(folder).resolve()
     entries = []
@@ -99,11 +103,18 @@ def declared_entries(folder, tool):
         if not isinstance(name, str):
             continue
         entry = folder / name
-        if entry.name != name or entry.parent != folder or entry.suffix.lower() not in {".exe", ".py"}:
+        is_module = re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*/__main__\.py", name)
+        is_file = (entry.name == name and entry.parent == folder
+                   and entry.suffix.lower() in {".exe", ".py"} and ":" not in name)
+        if not (is_file or is_module):
             continue
         try:
-            if entry.is_symlink() or entry.resolve().parent != folder or not entry.is_file():
+            if entry.is_symlink() or entry.resolve() != entry or not entry.is_file():
                 continue
+            if is_module:
+                init = entry.parent / "__init__.py"
+                if init.is_symlink() or init.resolve() != init or not init.is_file():
+                    continue
         except (OSError, RuntimeError):
             continue
         if entry not in entries:
@@ -184,35 +195,39 @@ def check_updates(found, cache=None, fetcher=fetch_latest):
     return out, cache
 
 
-def launch_plan(item, entry_name=None):
+def launch_plan(item, entry_name=None, arguments=()):
     folder = Path(item["path"])
     if folder.resolve() != folder or not folder.is_dir():
         raise ValueError(f"Tool folder changed after scanning: {folder}. Rescan before launching.")
     entries = declared_entries(folder, {"entry_names": item["declared_entries"]})
     if entry_name is not None:
-        entries = [p for p in entries if p.name == entry_name]
+        entries = [p for p in entries if entry_token(p, folder) == entry_name]
         if not entries:
             raise ValueError(f"{entry_name!r} is not an available declared entry for {item['name']}.")
     if not entries:
         raise ValueError(f"No declared launch entry found for {item['name']} in {folder}.")
     if len(entries) > 1:
-        choices = ", ".join(p.name for p in entries)
+        choices = ", ".join(entry_token(p, folder) for p in entries)
         raise ValueError(f"Multiple launch entries for {item['name']}: {choices}. Select an exact entry.")
     entry = entries[0]
     if entry.suffix.lower() == ".py":
         interpreter = Path(sys.executable)
         if not sys.executable or not interpreter.is_file():
             raise ValueError("Python interpreter unavailable.")
-        cmd = [str(interpreter.resolve()), str(entry)]
+        if entry.parent != folder:
+            cmd = [str(interpreter.absolute()), "-E", "-s", "-m", entry.parent.name]
+        else:
+            cmd = [str(interpreter.absolute()), str(entry)]
     else:
         if os.name != "nt":
             raise ValueError("Windows executables require Windows.")
         cmd = [str(entry)]
-    return {"name": item["name"], "entry": str(entry), "argv": cmd, "cwd": str(folder)}
+    return {"name": item["name"], "entry": str(entry), "entry_name": entry_token(entry, folder),
+            "argv": cmd + list(arguments), "cwd": str(folder)}
 
 
-def launch(item, dry_run=False, runner=None, entry_name=None):
-    plan = launch_plan(item, entry_name=entry_name)
+def launch(item, dry_run=False, runner=None, entry_name=None, arguments=()):
+    plan = launch_plan(item, entry_name=entry_name, arguments=arguments)
     if not dry_run:
         (runner or subprocess.Popen)(plan["argv"], cwd=plan["cwd"])
     return plan
@@ -226,7 +241,9 @@ def main(argv=None):
         p.add_argument("roots", nargs="*", help="folders to scan")
         if name == "launch":
             p.add_argument("name")
-            p.add_argument("--entry", help="exact catalog-declared filename")
+            p.add_argument("--entry", help="exact catalog-declared entry")
+            p.add_argument("--arg", action="append", default=[], metavar="VALUE",
+                           help="append one tool argument; for flags use --arg=--flag")
             p.add_argument("--dry-run", action="store_true", help="print the launch plan without starting a process")
         if name == "updates":
             p.add_argument("--online", action="store_true", help="fetch latest releases, then cache them")
@@ -259,7 +276,7 @@ def main(argv=None):
             if len(match) > 1:
                 locations = ", ".join(f["path"] for f in match)
                 raise ValueError(f"Multiple copies found for {args.name}: {locations}. Specify one scan root.")
-            plan = launch(match[0], dry_run=args.dry_run, entry_name=args.entry)
+            plan = launch(match[0], dry_run=args.dry_run, entry_name=args.entry, arguments=args.arg)
         except (ValueError, OSError) as exc:
             print(str(exc), file=sys.stderr)
             return 2
