@@ -1,0 +1,396 @@
+{
+  "version": "1.0.0",
+  "owner": "SeanShaffer88",
+  "tools": [
+    {
+      "name": "DebloatForge",
+      "repo": "SeanShaffer88/DebloatForge",
+      "category": "windows",
+      "description": "Windows debloat suite with profiles and undo.",
+      "entry_names": [
+        "debloatforge.py",
+        "main.py",
+        "app.py",
+        "DebloatForge.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "CtxDrop",
+      "repo": "SeanShaffer88/CtxDrop",
+      "category": "windows",
+      "description": "File-drop tools with context menus.",
+      "entry_names": [
+        "ctxdrop.py",
+        "main.py",
+        "app.py",
+        "CtxDrop.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "Snipit",
+      "repo": "SeanShaffer88/Snipit",
+      "category": "windows",
+      "description": "Screenshot and screen recording tool.",
+      "entry_names": [
+        "snipit.py",
+        "main.py",
+        "app.py",
+        "Snipit.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "Purgeon",
+      "repo": "SeanShaffer88/Purgeon",
+      "category": "windows",
+      "description": "Windows cleanup utility.",
+      "entry_names": [
+        "purgeon.py",
+        "main.py",
+        "app.py",
+        "Purgeon.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "ApexSys",
+      "repo": "SeanShaffer88/ApexSys",
+      "category": "windows",
+      "description": "Windows 11 system utility.",
+      "entry_names": [
+        "apexsys.py",
+        "main.py",
+        "app.py",
+        "ApexSys.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "IsoFoundry",
+      "repo": "SeanShaffer88/IsoFoundry",
+      "category": "windows",
+      "description": "ISO disk image tool.",
+      "entry_names": [
+        "isofoundry.py",
+        "main.py",
+        "app.py",
+        "IsoFoundry.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "AppWrap",
+      "repo": "SeanShaffer88/AppWrap",
+      "category": "windows",
+      "description": "Windows setup program builder.",
+      "entry_names": [
+        "appwrap.py",
+        "main.py",
+        "app.py",
+        "AppWrap.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "HashPad",
+      "repo": "SeanShaffer88/HashPad",
+      "category": "windows",
+      "description": "Hash and text pad tool.",
+      "entry_names": [
+        "hashpad.py",
+        "main.py",
+        "app.py",
+        "HashPad.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "FileClinic",
+      "repo": "SeanShaffer88/FileClinic",
+      "category": "windows",
+      "description": "File identification tool.",
+      "entry_names": [
+        "fileclinic.py",
+        "main.py",
+        "app.py",
+        "FileClinic.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "ytTrayDL",
+      "repo": "SeanShaffer88/ytTrayDL",
+      "category": "windows",
+      "description": "YouTube downloader and converter tray app.",
+      "entry_names": [
+        "yttraydl.py",
+        "main.py",
+        "app.py",
+        "ytTrayDL.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "ChatJimmy-Tray",
+      "repo": "SeanShaffer88/ChatJimmy-Tray",
+      "category": "windows",
+      "description": "Tray AI chat client.",
+      "entry_names": [
+        "chatjimmy-tray.py",
+        "main.py",
+        "app.py",
+        "ChatJimmy-Tray.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "PixBatch",
+      "repo": "SeanShaffer88/PixBatch",
+      "category": "images",
+      "description": "Batch image processing CLI.",
+      "entry_names": [
+        "pixbatch.py",
+        "main.py",
+        "app.py",
+        "PixBatch.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "SvgForge",
+      "repo": "SeanShaffer88/SvgForge",
+      "category": "images",
+      "description": "SVG generation and editing CLI.",
+      "entry_names": [
+        "svgforge.py",
+        "main.py",
+        "app.py",
+        "SvgForge.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "WaveScrub",
+      "repo": "SeanShaffer88/WaveScrub",
+      "category": "audio",
+      "description": "Audio cleanup CLI.",
+      "entry_names": [
+        "wavescrub.py",
+        "main.py",
+        "app.py",
+        "WaveScrub.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "ReportForge",
+      "repo": "SeanShaffer88/ReportForge",
+      "category": "documents",
+      "description": "Markdown and JSON to report files.",
+      "entry_names": [
+        "reportforge.py",
+        "main.py",
+        "app.py",
+        "ReportForge.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "OcrBatch",
+      "repo": "SeanShaffer88/OcrBatch",
+      "category": "documents",
+      "description": "Batch OCR CLI.",
+      "entry_names": [
+        "ocrbatch.py",
+        "main.py",
+        "app.py",
+        "OcrBatch.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "GitBench",
+      "repo": "SeanShaffer88/GitBench",
+      "category": "dev",
+      "description": "Git workbench CLI.",
+      "entry_names": [
+        "gitbench.py",
+        "main.py",
+        "app.py",
+        "GitBench.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "DockLite",
+      "repo": "SeanShaffer88/DockLite",
+      "category": "dev",
+      "description": "Docker workbench CLI.",
+      "entry_names": [
+        "docklite.py",
+        "main.py",
+        "app.py",
+        "DockLite.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "ModelShed",
+      "repo": "SeanShaffer88/ModelShed",
+      "category": "dev",
+      "description": "Local model workbench for Ollama and GGUF.",
+      "entry_names": [
+        "modelshed.py",
+        "main.py",
+        "app.py",
+        "ModelShed.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "MakeForge",
+      "repo": "SeanShaffer88/MakeForge",
+      "category": "dev",
+      "description": "C++ and Rust project scaffolding CLI.",
+      "entry_names": [
+        "makeforge.py",
+        "main.py",
+        "app.py",
+        "MakeForge.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "DroidForge",
+      "repo": "SeanShaffer88/DroidForge",
+      "category": "dev",
+      "description": "Android build and test CLI.",
+      "entry_names": [
+        "droidforge.py",
+        "main.py",
+        "app.py",
+        "DroidForge.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "DiskMount",
+      "repo": "SeanShaffer88/DiskMount",
+      "category": "dev",
+      "description": "Virtual disk image manager CLI.",
+      "entry_names": [
+        "diskmount.py",
+        "main.py",
+        "app.py",
+        "DiskMount.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "CopyCrate",
+      "repo": "SeanShaffer88/CopyCrate",
+      "category": "dev",
+      "description": "File backup and sync CLI.",
+      "entry_names": [
+        "copycrate.py",
+        "main.py",
+        "app.py",
+        "CopyCrate.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "RepoForge",
+      "repo": "SeanShaffer88/RepoForge",
+      "category": "dev",
+      "description": "GitHub repo manager.",
+      "entry_names": [
+        "repoforge.py",
+        "main.py",
+        "app.py",
+        "RepoForge.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "DevTools",
+      "repo": "SeanShaffer88/DevTools",
+      "category": "dev",
+      "description": "Developer tools and Godot auditors.",
+      "entry_names": [
+        "devtools.py",
+        "main.py",
+        "app.py",
+        "DevTools.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "aitools",
+      "repo": "SeanShaffer88/aitools",
+      "category": "dev",
+      "description": "AI agent templates and tools.",
+      "entry_names": [
+        "aitools.py",
+        "main.py",
+        "app.py",
+        "aitools.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "DamageTips",
+      "repo": "SeanShaffer88/DamageTips",
+      "category": "wow",
+      "description": "WoW Forever spell tooltip addon.",
+      "entry_names": [
+        "damagetips.py",
+        "main.py",
+        "app.py",
+        "DamageTips.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "BuffRadar",
+      "repo": "SeanShaffer88/BuffRadar",
+      "category": "wow",
+      "description": "WoW Forever buff addon.",
+      "entry_names": [
+        "buffradar.py",
+        "main.py",
+        "app.py",
+        "BuffRadar.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "Rummage",
+      "repo": "SeanShaffer88/Rummage",
+      "category": "wow",
+      "description": "WoW Forever bag search addon.",
+      "entry_names": [
+        "rummage.py",
+        "main.py",
+        "app.py",
+        "Rummage.exe",
+        "index.html"
+      ]
+    },
+    {
+      "name": "SleepClock",
+      "repo": "SeanShaffer88/SleepClock",
+      "category": "android",
+      "description": "Android sleep tracker and alarm app.",
+      "entry_names": [
+        "sleepclock.py",
+        "main.py",
+        "app.py",
+        "SleepClock.exe",
+        "index.html"
+      ]
+    }
+  ]
+}
