@@ -1,4 +1,16 @@
-# ForgeBox
+<div align="center">
+
+<h1>ForgeBox</h1>
+<p><strong>Find, inspect and launch trusted local developer tools from a single catalog.</strong></p>
+<p><a href="https://github.com/SeanShaffer88/ForgeBox/releases/download/v1.1.0/ForgeBox-v1.1.0.zip">Source ZIP</a> · <a href="https://github.com/SeanShaffer88/ForgeBox/releases/download/v1.1.0/SHA256SUMS">SHA-256</a> · <a href="https://github.com/SeanShaffer88/ForgeBox/releases/tag/v1.1.0">Release notes v1.1.0</a> · <a href="#install">Quick start</a> · <a href="CHANGELOG.md">Changelog</a></p>
+<p><a href="https://github.com/SeanShaffer88/ForgeBox/releases/tag/v1.1.0"><img src="https://img.shields.io/github/v/release/SeanShaffer88/ForgeBox" alt="Latest release"></a>
+<a href="#install"><img src="https://img.shields.io/badge/platform-Python%203.10%2B-555555" alt="Supported target"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/SeanShaffer88/ForgeBox" alt="MIT license"></a>
+<a href="https://github.com/SeanShaffer88/ForgeBox/releases"><img src="https://img.shields.io/github/downloads/SeanShaffer88/ForgeBox/total?label=asset%20downloads" alt="Release asset downloads"></a>
+<a href="https://github.com/SeanShaffer88/ForgeBox/actions/workflows/ci.yml"><img src="https://github.com/SeanShaffer88/ForgeBox/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI on main"></a></p>
+<p>Quick guides: <a href="#install">English</a> · <a href="docs/i18n/README.es.md">Español</a> · <a href="docs/i18n/README.fr.md">Français</a> · <a href="docs/i18n/README.de.md">Deutsch</a> · <a href="docs/i18n/README.it.md">Italiano</a> · <a href="docs/i18n/README.pt-BR.md">Português (Brasil)</a> · <a href="docs/i18n/README.pl.md">Polski</a> · <a href="docs/i18n/README.ja.md">日本語</a> · <a href="docs/i18n/README.zh-Hans.md">简体中文</a></p>
+<p><sub>Localized quick guides are machine-assisted and pending native-language review; they do not imply app-interface localization.</sub></p>
+</div>
 
 One hub for Sean's tools. Local first. Stdlib only.
 
